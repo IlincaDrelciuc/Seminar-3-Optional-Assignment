@@ -10,40 +10,50 @@ body {
     color: white;
 }
 
-#board {
+h1 {
     margin-bottom: 20px;
 }
 
-.row {
-    display: flex;
+#board {
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-rows: repeat(6, 60px);
+    grid-template-columns: repeat(5, 60px);
+    gap: 5px;
 }
 
 .cell {
-    width: 50px;
-    height: 50px;
     border: 1px solid #777;
     border-radius: 5px;
     background-color: #bbb;
     font-size: 40px;
-    padding: 4px;
     text-transform: uppercase;
-    text-align: center;
-    display: inline-flex;
+    display: flex;
     justify-content: center;
     align-items: center;
-    margin: 2px;
-    transition: background-color 0.2s;
+    transition: transform 0.3s, background-color 0.3s;
+    box-shadow: 2px 2px 5px #000;
 }
 
-.green {
-    background-color: lightgreen;
+.green { background-color: lightgreen; }
+.yellow { background-color: lightyellow; color: black; }
+.red { background-color: lightcoral; }
+
+input, button {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 2px solid #555;
+    margin: 5px;
 }
 
-.yellow {
-    background-color: lightyellow;
-    color: black;
-}
+input:focus { border-color: #6aaa64; outline: none; }
+button:hover { background-color: #6aaa64; cursor: pointer; }
 
-.red {
-    background-color: lightcoral;
-}
+.hidden { display: none; }
+
+#message { margin: 10px 0; height: 20px; color: yellow; text-align: center; }
+
+#stats { margin-top: 20px; }
+
+.input-section { display: flex; justify-content: center; align-items: center; }

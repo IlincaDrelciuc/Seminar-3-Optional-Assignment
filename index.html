@@ -12,8 +12,21 @@
 <body>
     <h1>Wordle Game</h1>
     <div id="board"></div>
-    <input type="text" id="guessInput" maxlength="5" />
-    <button type="button" id="guessButton">Guess</button>
+
+    <div class="input-section">
+        <input type="text" id="guessInput" maxlength="5" placeholder="Enter 5-letter word">
+        <button type="button" id="guessButton">Guess</button>
+    </div>
+
+    <div id="message"></div>
+
+    <button type="button" id="newGameButton" class="hidden">New Game</button>
+
+    <div id="stats">
+        <p>Games Played: <span id="gamesPlayed">0</span></p>
+        <p>Win Percentage: <span id="winPercentage">0</span>%</p>
+        <p>Current Streak: <span id="currentStreak">0</span></p>
+    </div>
 </body>
 
 </html>

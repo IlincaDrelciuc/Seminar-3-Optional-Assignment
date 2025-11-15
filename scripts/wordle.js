@@ -2,66 +2,118 @@ window.onload = function () {
     const board = document.getElementById('board');
     const guessButton = document.getElementById('guessButton');
     const guessInput = document.getElementById('guessInput');
+    const newGameButton = document.getElementById('newGameButton');
+    const message = document.getElementById('message');
 
-    // Create the board (6 rows x 5 columns)
-    for (let i = 0; i < 6; i++) {
-        const row = document.createElement('div');
-        row.classList.add('row');
-        board.append(row);
+    const statsElements = {
+        gamesPlayed: document.getElementById('gamesPlayed'),
+        winPercentage: document.getElementById('winPercentage'),
+        currentStreak: document.getElementById('currentStreak')
+    };
 
-        for (let j = 0; j < 5; j++) {
-            const cell = document.createElement('div');
-            cell.classList.add('cell');
-            cell.setAttribute('data-row', i);
-            cell.setAttribute('data-column', j);
-            row.append(cell);
-        }
-    }
-
-    const word = 'media';
+    const words = ["table", "chair", "piano", "mouse", "house", "plant", "brain", "cloud", "beach", "fruit"];
+    let targetWord = '';
     let tries = 0;
     let gameOver = false;
 
-    guessButton.addEventListener('click', function () {
-        if (gameOver) {
-            alert("Game is already over");
-            return;
-        }
+    let stats = { gamesPlayed: 0, wins: 0, currentStreak: 0 };
 
-        const guess = guessInput.value.toLowerCase();
+    function startGame() {
+        targetWord = words[Math.floor(Math.random() * words.length)].toUpperCase();
+        tries = 0;
+        gameOver = false;
+        board.innerHTML = '';
+        message.textContent = '';
+        newGameButton.classList.add('hidden');
 
-        if (guess.length !== 5) {
-            alert("Please enter a 5-letter word");
-            return;
-        }
-
-        for (let i = 0; i < 5; i++) {
-            const currentCell = document.querySelector(`[data-row="${tries}"][data-column="${i}"]`);
-            currentCell.textContent = guess[i];
-
-            if (guess[i] === word[i]) {
-                currentCell.classList.add('green');
-            } else if (word.indexOf(guess[i]) >= 0) {
-                currentCell.classList.add('yellow');
-            } else {
-                currentCell.classList.add('red');
+        for (let i = 0; i < 6; i++) {
+            for (let j = 0; j < 5; j++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.dataset.row = i;
+                cell.dataset.column = j;
+                board.appendChild(cell);
             }
-        }
-
-        if (guess === word) {
-            alert("You won!");
-            gameOver = true;
-            return;
-        }
-
-        tries++;
-        if (tries >= 6) {
-            alert(`You lost! The word was "${word}"`);
-            gameOver = true;
         }
 
         guessInput.value = '';
         guessInput.focus();
-    });
+    }
+
+    function updateStats(win) {
+        stats.gamesPlayed++;
+        if (win) {
+            stats.wins++;
+            stats.currentStreak++;
+        } else {
+            stats.currentStreak = 0;
+        }
+        statsElements.gamesPlayed.textContent = stats.gamesPlayed;
+        statsElements.winPercentage.textContent = Math.round((stats.wins / stats.gamesPlayed) * 100);
+        statsElements.currentStreak.textContent = stats.currentStreak;
+    }
+
+    function submitGuess() {
+        if (gameOver) return;
+
+        const guess = guessInput.value.toUpperCase();
+        if (guess.length !== 5) {
+            message.textContent = "Please enter a 5-letter word!";
+            return;
+        }
+        message.textContent = '';
+
+        const cells = document.querySelectorAll('.cell');
+        let targetArr = targetWord.split('');
+        let guessArr = guess.split('');
+        let letterCount = {};
+
+        targetArr.forEach(letter => {
+            letterCount[letter] = (letterCount[letter] || 0) + 1;
+        });
+
+        // First pass: correct letters
+        for (let i = 0; i < 5; i++) {
+            const cell = cells[tries * 5 + i];
+            cell.textContent = guessArr[i];
+            if (guessArr[i] === targetArr[i]) {
+                cell.classList.add('green');
+                letterCount[guessArr[i]]--;
+            }
+        }
+
+        // Second pass: present letters
+        for (let i = 0; i < 5; i++) {
+            const cell = cells[tries * 5 + i];
+            if (cell.classList.contains('green')) continue;
+            if (targetArr.includes(guessArr[i]) && letterCount[guessArr[i]] > 0) {
+                cell.classList.add('yellow');
+                letterCount[guessArr[i]]--;
+            } else {
+                cell.classList.add('red');
+            }
+        }
+
+        tries++;
+        if (guess === targetWord) {
+            message.textContent = "You won!";
+            gameOver = true;
+            newGameButton.classList.remove('hidden');
+            updateStats(true);
+        } else if (tries >= 6) {
+            message.textContent = `You lost! The word was: ${targetWord}`;
+            gameOver = true;
+            newGameButton.classList.remove('hidden');
+            updateStats(false);
+        }
+
+        guessInput.value = '';
+        guessInput.focus();
+    }
+
+    guessButton.addEventListener('click', submitGuess);
+    guessInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+    newGameButton.addEventListener('click', startGame);
+
+    startGame();
 };
-``
